@@ -71,8 +71,14 @@
     $('ga-budget').addEventListener('input', load);
 
     // ====== API 调用 ======
-    function fetchJSON(url) {
-        return fetch(url).then(function(r) { return r.json(); }).catch(function() { return null; });
+    function fetchJSON(url, method) {
+        method = method || 'GET';
+        var opts = { method: method, headers: { 'Accept': 'application/json' } };
+        if (method === 'POST') opts.headers['Content-Type'] = 'application/json';
+        return fetch(url, opts).then(function(r) {
+            if (r.status === 405) return null; // 方法不允许，跳过
+            return r.json();
+        }).catch(function() { return null; });
     }
 
     // ====== 主逻辑 ======
@@ -80,16 +86,14 @@
         var budget = parseFloat($('ga-budget').value) || 100;
         console.log('🔄 GA策略 刷新');
 
-        // 同时请求三个API
+        // 同时请求API
         Promise.all([
             fetchJSON('https://api.gridarena.xyz/api/v1/grid/sync?asset=nvdabusdt'),
-            fetchJSON('https://api.gridarena.xyz/api/v1/ohlcv/chart?timeframe=5m&limit=1&asset=nvdabusdt'),
-            fetchJSON('https://api.gridarena.xyz/api/v1/grid/grid-history')
+            fetchJSON('https://api.gridarena.xyz/api/v1/ohlcv/chart?timeframe=5m&limit=1&asset=nvdabusdt')
         ]).then(function(results) {
             var sync = results[0];
             var chart = results[1];
-            var history = results[2];
-            console.log('📡 sync:', sync ? 'OK' : 'FAIL', 'chart:', chart ? 'OK' : 'FAIL', 'history:', history ? (history.success ? 'OK' : 'AUTH') : 'FAIL');
+            console.log('📡 sync:', sync ? 'OK' : 'FAIL', 'chart:', chart ? 'OK' : 'FAIL');
 
             if (!sync || !sync.success) {
                 $('ga-cells').innerHTML = '<div class="note err">❌ 无法连接API</div>';
@@ -103,31 +107,12 @@
             }
             $('ga-status').textContent = '$' + curPrice.toFixed(2);
 
-            // 解析格子数据
+            // 解析格子数据（从页面文字解析）
             var cells = [];
-
-            // 先尝试从 history API 获取（已登录才有数据）
-            if (history && history.success && history.result) {
-                var arr = Array.isArray(history.result) ? history.result : (history.result.cells || history.result.rows || []);
-                if (arr.length > 0) {
-                    var mid = curPrice || 210;
-                    var half = Math.floor(arr.length / 2);
-                    for (var i = 0; i < arr.length; i++) {
-                        var r = arr[i];
-                        var price = parseFloat(r.price) || +(Math.round((mid + (i - half) * bucket) * 10) / 10);
-                        var mult = parseFloat(r.multiplier || r.odds || r.mult || 0);
-                        var pool = parseFloat(r.amount || r.pool || r.value || 0);
-                        if (mult > 0.1) cells.push({ price: price, multiplier: mult, pool: pool });
-                    }
-                }
-            }
-
-            // 从页面文字解析（备选方案）
-            if (cells.length === 0) {
-                var text = document.body.innerText;
-                var mults = [];
-                var re = /(\d{1,4}(?:,\d{3})*\.?\d*)x/g;
-                var m;
+            var text = document.body.innerText;
+            var mults = [];
+            var re = /(\d{1,4}(?:,\d{3})*\.?\d*)x/g;
+            var m;
                 while ((m = re.exec(text)) !== null) {
                     var v = parseFloat(m[1].replace(/,/g, ''));
                     if (v > 0.1 && v < 50000) mults.push(v);
@@ -153,7 +138,6 @@
                     seen[k] = true;
                     return true;
                 });
-            }
 
             console.log('📊 cells:', cells.length);
             if (cells.length < 3) {
