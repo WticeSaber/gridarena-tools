@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Nansen 中文翻译
 // @namespace    https://github.com/WticeSaber
-// @version      1.3.0
+// @version      1.4.0
 // @description  将 Nansen.ai 界面翻译为简体中文。字典可扩展，缺词可反馈更新。
 // @author       随风
 // @license      MIT
@@ -786,26 +786,73 @@
         }
     });
 
+    GM_registerMenuCommand('📤 导出全部英文词（黏贴发我）', () => {
+        // 收集页面上所有英文文本（包括已翻译和未翻译的）
+        const allText = new Set();
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+        let n;
+        while (n = walker.nextNode()) {
+            const t = n.textContent.trim();
+            if (t.length < 2 || t.length > 120) continue;
+            if (!/[a-zA-Z]/.test(t)) continue;
+            if (/^[\d,.%$€£¥+\-*/=():;!?@#&^\s]+$/.test(t)) continue;
+            if (/^[\+\-]?\$?[\d,]\.?\d*[KMBT%]?$/.test(t)) continue;
+            if (/^0x[a-fA-F0-9]{6,}$/.test(t)) continue;
+            if (/^[\d.]+\s*[a-zA-Z]$/.test(t) && t.length <= 6) continue;
+            if (/^[A-Z][A-Z0-9]{1,5}$/.test(t)) continue;
+
+            // 只收集纯英文或英中混合且含未翻译部分的
+            allText.add(t);
+        }
+
+        // 也收集title/placeholder/aria-label
+        document.querySelectorAll('[title], [placeholder], [aria-label], [alt]').forEach(el => {
+            ['title','placeholder','aria-label','alt'].forEach(attr => {
+                const val = el.getAttribute(attr);
+                if (val && val.length > 2 && val.length < 100 && /[a-zA-Z]/.test(val)) {
+                    allText.add(val.trim());
+                }
+            });
+        });
+
+        const sorted = [...allText].sort();
+        const output = sorted.join('\n');
+
+        // 复制到剪贴板
+        try {
+            navigator.clipboard.writeText(output).then(() => {
+                alert(`✅ 已复制 ${sorted.length} 条英文词到剪贴板！\n\n直接在当前聊天框 Ctrl+V 黏贴发给我，我批量加到字典。`);
+            }).catch(() => {
+                // 如果剪贴板失败，用 textarea 方案
+                const ta = document.createElement('textarea');
+                ta.value = output;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                alert(`✅ 已复制 ${sorted.length} 条到剪贴板！\n\n直接黏贴发给我。`);
+            });
+        } catch(e) {
+            // 终极方案：弹窗显示
+            const chunk = sorted.slice(0, 100).join('\n');
+            const remaining = sorted.length - 100;
+            alert(`请手动复制以下文本（显示前100条，共${sorted.length}条）:\n\n${chunk}\n\n${remaining > 0 ? `\n...还有${remaining}条` : ''}`);
+        }
+    });
+
     GM_registerMenuCommand('🔍 扫描未翻译词', () => {
         const found = new Set();
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
         let n;
         while (n = walker.nextNode()) {
             const t = n.textContent.trim();
-            // 基础过滤
             if (t.length < 2 || t.length > 100) continue;
             if (!/[a-zA-Z]/.test(t)) continue;
-            // 过滤纯数字/符号/价格
             if (/^[\d,.%$€£¥+\-*/=():;!?@#&^\s]+$/.test(t)) continue;
-            // 过滤价格/金额格式: $3.74M, $1,969.40, +362.16%, 24.5K
-            if (/^[\+\-]?\$?[\d,]+\.?\d*[KMBT%]?$/.test(t)) continue;
-            // 过滤合约地址: 0x开头
+            if (/^[\+\-]?\$?[\d,]\.?\d*[KMBT%]?$/.test(t)) continue;
             if (/^0x[a-fA-F0-9]{6,}$/.test(t)) continue;
-            // 过滤纯数字+单位: 24h, 7d, 30d (但h/d单独字母时跳过)
             if (/^[\d.]+\s*[a-zA-Z]$/.test(t) && t.length <= 6) continue;
-            // 过滤单独的token ticker（全大写2-5字母）
             if (/^[A-Z][A-Z0-9]{1,5}$/.test(t)) continue;
-
             if (t === translateText(t)) found.add(t);
         }
         const list = [...found].filter(t => t.split(/\s+/).length <= 5).sort();
@@ -813,7 +860,7 @@
             alert('🎉 当前页面可见文本已全部翻译或已过滤！');
         } else {
             const show = list.slice(0, 60);
-            alert(`发现 ${list.length} 个未翻译词（显示前60个）:\n\n${show.join('\n')}\n\n${list.length > 60 ? `\n...还有${list.length - 60}个` : ''}\n\n用「➕ 添加翻译词」逐个添加`);
+            alert(`发现 ${list.length} 个未翻译词（显示前60个）:\n\n${show.join('\n')}\n\n${list.length > 60 ? `\n...还有${list.length - 60}个` : ''}\n\n用「➕ 添加翻译词」逐个添加，或用「📤 导出全部英文词」批量发我`);
         }
     });
 
