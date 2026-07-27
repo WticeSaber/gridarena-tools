@@ -787,7 +787,7 @@
     });
 
     GM_registerMenuCommand('📤 导出全部英文词（黏贴发我）', () => {
-        // 收集页面上所有英文文本（包括已翻译和未翻译的）
+        // 收集页面上所有英文文本
         const allText = new Set();
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
         let n;
@@ -800,12 +800,10 @@
             if (/^0x[a-fA-F0-9]{6,}$/.test(t)) continue;
             if (/^[\d.]+\s*[a-zA-Z]$/.test(t) && t.length <= 6) continue;
             if (/^[A-Z][A-Z0-9]{1,5}$/.test(t)) continue;
-
-            // 只收集纯英文或英中混合且含未翻译部分的
             allText.add(t);
         }
 
-        // 也收集title/placeholder/aria-label
+        // 也收集属性里的英文
         document.querySelectorAll('[title], [placeholder], [aria-label], [alt]').forEach(el => {
             ['title','placeholder','aria-label','alt'].forEach(attr => {
                 const val = el.getAttribute(attr);
@@ -818,26 +816,59 @@
         const sorted = [...allText].sort();
         const output = sorted.join('\n');
 
-        // 复制到剪贴板
-        try {
-            navigator.clipboard.writeText(output).then(() => {
-                alert(`✅ 已复制 ${sorted.length} 条英文词到剪贴板！\n\n直接在当前聊天框 Ctrl+V 黏贴发给我，我批量加到字典。`);
-            }).catch(() => {
-                // 如果剪贴板失败，用 textarea 方案
-                const ta = document.createElement('textarea');
-                ta.value = output;
-                document.body.appendChild(ta);
+        // === 弹出一个全屏对话框，保证能复制 ===
+        const modal = document.createElement('div');
+        modal.style.cssText = `
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 999999; background: rgba(0,0,0,0.8);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-family: monospace; font-size: 13px;
+        `;
+        modal.innerHTML = `
+            <div style="background:#1a1a2e; border:1px solid #4facfe; border-radius:12px;
+                        width:90%; max-width:800px; max-height:90vh;
+                        display:flex; flex-direction:column; overflow:hidden;">
+                <div style="padding:16px 20px; border-bottom:1px solid #333;
+                            display:flex; justify-content:space-between; align-items:center;
+                            color:#fff; font-family:sans-serif;">
+                    <span style="font-size:16px; font-weight:600;">
+                        📤 共 ${sorted.length} 条英文词
+                    </span>
+                    <button id="ncn-close-btn" style="
+                        background:#4facfe; border:none; color:#fff;
+                        padding:8px 20px; border-radius:6px; cursor:pointer;
+                        font-size:14px; font-weight:600;
+                    ">关闭</button>
+                </div>
+                <div style="padding:10px 20px; background:#0d0d1a; color:#aaa; font-size:12px; font-family:sans-serif;">
+                    操作：点击下方文本框 → Ctrl+A 全选 → Ctrl+C 复制 → 回到聊天框 Ctrl+V 发给我
+                </div>
+                <textarea id="ncn-export-text" readonly style="
+                    flex:1; padding:16px; margin:10px 20px 20px;
+                    background:#0d0d1a; color:#4facfe; border:1px solid #333; border-radius:8px;
+                    font-family:monospace; font-size:13px; line-height:1.6;
+                    resize:none; outline:none;
+                ">${output}</textarea>
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+
+        // 自动全选文本
+        setTimeout(() => {
+            const ta = document.getElementById('ncn-export-text');
+            if (ta) {
+                ta.focus();
                 ta.select();
-                document.execCommand('copy');
-                document.body.removeChild(ta);
-                alert(`✅ 已复制 ${sorted.length} 条到剪贴板！\n\n直接黏贴发给我。`);
-            });
-        } catch(e) {
-            // 终极方案：弹窗显示
-            const chunk = sorted.slice(0, 100).join('\n');
-            const remaining = sorted.length - 100;
-            alert(`请手动复制以下文本（显示前100条，共${sorted.length}条）:\n\n${chunk}\n\n${remaining > 0 ? `\n...还有${remaining}条` : ''}`);
-        }
+                // 也尝试自动复制
+                try { document.execCommand('copy'); } catch(e) {}
+            }
+        }, 100);
+
+        // 关闭按钮
+        document.getElementById('ncn-close-btn').onclick = () => modal.remove();
+        // 点击背景关闭
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
     });
 
     GM_registerMenuCommand('🔍 扫描未翻译词', () => {
