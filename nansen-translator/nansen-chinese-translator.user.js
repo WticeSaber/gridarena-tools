@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Nansen 中文翻译
 // @namespace    https://github.com/WticeSaber
-// @version      1.4.0
+// @version      1.5.0
 // @description  将 Nansen.ai 界面翻译为简体中文。字典可扩展，缺词可反馈更新。
 // @author       随风
 // @license      MIT
@@ -531,6 +531,65 @@
         "DePIN": "去中心化物理基础设施",
         "Layer 2": "二层网络",
         "Infrastructure": "基础设施",
+
+        // ---- 从app.nansen.ai提取的UI词 ----
+        "History": "历史记录",
+        "Chart": "图表",
+        "Performance": "表现",
+        "Liquidation": "清算",
+        "Open Interest": "未平仓量",
+        "Order Type": "订单类型",
+        "Mark Price": "标记价格",
+        "Oracle Price": "预言机价格",
+        "Entry": "入场价",
+        "Funding": "资金费率",
+        "Next Funding": "下次结算",
+        "Account Value": "账户价值",
+        "Available to Trade": "可用资金",
+        "Deposit Funds": "存入资金",
+        "Auto Close": "自动平仓",
+        "Reduce Only": "仅可减仓",
+        "Position Value": "仓位价值",
+        "Position Changes": "仓位变动",
+        "Position Intelligence": "仓位情报",
+        "Unrealized PnL": "未实现盈亏",
+        "Longs": "多头",
+        "Shorts": "空头",
+        "Top Traders": "顶级交易者",
+        "Trader": "交易者",
+        "Trades": "交易记录",
+        "Transfers": "转账记录",
+        "Size": "数量",
+        "Isolated": "逐仓",
+        "Cross": "全仓",
+        "Whales": "巨鲸",
+        "Public Figures": "公众人物",
+        "Unchecked": "未勾选",
+        "Perps Smart Money": "永续聪明钱",
+        "PnL Leaderboard": "盈亏排行榜",
+        "Advanced Filters": "高级筛选",
+        "Ask AI": "咨询 AI",
+        "Current TWAPs": "当前 TWAP",
+        "Price tick range": "价格跳动范围",
+        "Position percentage": "仓位百分比",
+        "Toggle time format": "切换时间格式",
+        "Upgrade to use Advanced Filters": "升级使用高级筛选",
+        "Remove from history": "从历史移除",
+        "Amount currency": "金额币种",
+        "Change Token": "切换代币",
+        "Official Website": "官网",
+        "Open Nansen Agent": "打开 Nansen Agent",
+        "Order form mode": "订单模式",
+        "Search Token on X": "在 X 搜索代币",
+        "Share Token": "分享代币",
+        "View on X": "在 X 查看",
+        "Hourly funding rate": "每小时资金费率",
+        "Size unit": "数量单位",
+        "Click price to pre-fill a limit order.": "点击价格预填限价单。",
+        "Go to first page": "跳转首页",
+        "Go to last page": "跳转末页",
+        "Go to next page": "下一页",
+        "Go to previous page": "上一页",
     };
 
     // ============================================================
