@@ -1,0 +1,735 @@
+// ==UserScript==
+// @name         Nansen 中文翻译
+// @namespace    https://github.com/WticeSaber
+// @version      1.1.0
+// @description  将 Nansen.ai 界面翻译为简体中文。字典可扩展，缺词可反馈更新。
+// @author       随风
+// @license      MIT
+// @match        https://nansen.ai/*
+// @match        https://app.nansen.ai/*
+// @match        https://*.nansen.ai/*
+// @icon         https://nansen.ai/favicon.ico
+// @grant        GM_addStyle
+// @grant        GM_registerMenuCommand
+// @grant        GM_setValue
+// @grant        GM_getValue
+// @grant        GM_listValues
+// @grant        GM_deleteValue
+// @run-at       document-idle
+// ==/UserScript==
+
+(function() {
+    'use strict';
+
+    // ============================================================
+    //  🔧 配置
+    // ============================================================
+    const CONFIG = {
+        enabled: GM_getValue('nansen_cn_enabled', true),
+        debug: false
+    };
+
+    // ============================================================
+    //  📖 翻译字典
+    //  【如何加词】在 DICT 对象里加一行 "英文": "中文", 即可
+    //  注意逗号！最后一个词条后面不要逗号
+    // ============================================================
+    const DICT = {
+
+        // ---- 导航 & 通用 ----
+        "Dashboard": "仪表盘",
+        "Explore": "探索",
+        "Discover": "发现",
+        "Trading": "交易",
+        "Trade": "交易",
+        "Monitor": "监控",
+        "Earn": "赚取",
+        "Staking": "质押",
+        "Points": "积分",
+        "API": "API",
+        "Settings": "设置",
+        "Profile": "个人页",
+        "Account": "账户",
+        "Notifications": "通知",
+        "Search": "搜索",
+        "Filter": "筛选",
+        "Sort by": "排序",
+        "All": "全部",
+        "None": "无",
+        "More": "更多",
+        "Less": "更少",
+        "Show": "显示",
+        "Hide": "隐藏",
+        "Close": "关闭",
+        "Back": "返回",
+        "Next": "下一步",
+        "Previous": "上一步",
+        "Save": "保存",
+        "Cancel": "取消",
+        "Delete": "删除",
+        "Edit": "编辑",
+        "Create": "创建",
+        "Confirm": "确认",
+        "Submit": "提交",
+        "Reset": "重置",
+        "Loading": "加载中",
+        "Error": "错误",
+        "Success": "成功",
+        "Warning": "警告",
+        "Info": "信息",
+        "Sign In": "登录",
+        "Sign Out": "退出",
+        "Log In": "登录",
+        "Log Out": "退出登录",
+        "Sign Up": "注册",
+        "Get Started": "开始使用",
+        "Start Trading": "开始交易",
+        "Learn More": "了解更多",
+        "See All": "查看全部",
+        "View All": "查看全部",
+        "Show More": "展开更多",
+        "Show Less": "收起",
+
+        // ---- Nansen 产品名称 ----
+        "Token Screener": "代币筛选器",
+        "Wallet Profiler": "钱包分析器",
+        "Smart Money": "聪明钱",
+        "Smart Money Flow": "聪明钱流向",
+        "Smart Money Tracker": "聪明钱追踪",
+        "Smart Money Alpha": "聪明钱 Alpha",
+        "Smart Money Trend": "聪明钱趋势",
+        "Portfolio Tracker": "投资组合追踪",
+        "Smart Alerts": "智能提醒",
+        "DEX Tracker": "DEX 追踪器",
+        "Gas Tracker": "Gas 追踪器",
+        "NFT Paradise": "NFT 乐园",
+        "Hot Contracts": "热门合约",
+        "Token Explorer": "代币浏览器",
+        "Wallet Explorer": "钱包浏览器",
+        "Token Research": "代币研究",
+        "Holder Analysis": "持有者分析",
+        "DeFi Positions": "DeFi 仓位",
+        "Perp Screener": "永续合约筛选",
+        "Limit Orders": "限价单",
+        "Exit Signals": "退出信号",
+        "Fund Tracker": "基金追踪",
+        "DCA Tracker": "定投追踪",
+        "Wallet Deep Dive": "钱包深度分析",
+        "Wallet Clustering": "钱包聚类",
+        "Wallet Batch": "批量钱包分析",
+        "Token Transfer Analysis": "转账分析",
+        "Cross-Chain Flows": "跨链资金流",
+        "Token Screener": "代币筛选",
+        "General Search": "综合搜索",
+        "Prediction Markets": "预测市场",
+        "Polymarket": "Polymarket",
+        "Polymarket Deep Dive": "Polymarket 深度分析",
+        "Web Fetcher": "网页抓取",
+        "Web Searcher": "网页搜索",
+
+        // ---- 登录后导航 ----
+        "Portfolio": "投资组合",
+        "Explore": "探索",
+        "Analytics": "分析",
+        "Research": "研究",
+        "Academy 101": "入门教程",
+        "Playbook": "操作手册",
+        "FAQ": "常见问题",
+        "Release Notes": "更新日志",
+        "Pricing": "价格",
+        "Referrals": "邀请返利",
+        "Affiliates": "联盟计划",
+        "Brand": "品牌资源",
+        "Careers": "加入我们",
+        "Contact Us": "联系我们",
+        "Legal": "法律条款",
+        "Blog": "博客",
+        "Community": "社区",
+        "Download App": "下载 App",
+
+        // ---- 市场数据 ----
+        "Price": "价格",
+        "Volume": "成交量",
+        "Market Cap": "市值",
+        "Fully Diluted Valuation": "完全稀释估值",
+        "FDV": "FDV",
+        "Total Supply": "总供应量",
+        "Circulating Supply": "流通供应量",
+        "Max Supply": "最大供应量",
+        "Liquidity": "流动性",
+        "Supply": "供应量",
+        "Holders": "持有者数",
+        "Top Holders": "持币大户",
+        "Transactions": "交易次数",
+        "Txns": "交易数",
+        "Age": "年龄",
+        "Token Age": "代币年龄",
+        "New Token": "新代币",
+        "Recently Created": "最近创建",
+        "Recently Active": "最近活跃",
+        "Tokenized Stocks": "代币化股票",
+
+        // ---- 聪明钱 & 资金流向 ----
+        "Inflow": "流入",
+        "Outflow": "流出",
+        "Netflow": "净流入",
+        "Net Flow": "净流量",
+        "Smart Money Inflow": "聪明钱流入",
+        "Smart Money Outflow": "聪明钱流出",
+        "Inflow / Outflow": "流入/流出",
+        "Top Inflow": "流入榜",
+        "Top Outflow": "流出榜",
+        "24h Net Inflow": "24h 净流入",
+        "24h Net Outflow": "24h 净流出",
+        "7d Netflow": "7日净流入",
+        "30d Netflow": "30日净流入",
+        "Smart Money Holdings": "聪明钱持仓",
+
+        // ---- 排行榜 ----
+        "Trending": "热门",
+        "Trending Tokens": "热门代币",
+        "Trending Wallets": "热门钱包",
+        "Top": "排行榜",
+        "Gainers": "涨幅榜",
+        "Losers": "跌幅榜",
+        "New Pair": "新交易对",
+        "Hot": "热门",
+
+        // ---- 链 & 网络 ----
+        "Chain": "链",
+        "Network": "网络",
+        "Ethereum": "以太坊",
+        "Solana": "Solana",
+        "Base": "Base",
+        "Arbitrum": "Arbitrum",
+        "Optimism": "Optimism",
+        "Polygon": "Polygon",
+        "BNB Chain": "BNB 链",
+        "BNB": "BNB",
+        "Avalanche": "Avalanche",
+        "Blast": "Blast",
+        "Hyperliquid": "Hyperliquid",
+        "zkSync": "zkSync",
+        "Linea": "Linea",
+        "Scroll": "Scroll",
+        "Mantle": "Mantle",
+
+        // ---- 时间 ----
+        "Time": "时间",
+        "Date": "日期",
+        "1H": "1小时",
+        "24H": "24小时",
+        "7D": "7天",
+        "30D": "30天",
+        "1M": "1个月",
+        "3M": "3个月",
+        "1Y": "1年",
+        "All Time": "全部时间",
+        "Today": "今天",
+        "Yesterday": "昨天",
+        "This Week": "本周",
+        "This Month": "本月",
+        "Custom": "自定义",
+        "7 min read": "阅读7分钟",
+        "9 min read": "阅读9分钟",
+        "10 min read": "阅读10分钟",
+        "12 min read": "阅读12分钟",
+        "min read": "分钟阅读",
+        "Updated on": "更新于",
+
+        // ---- 状态 & 类型 ----
+        "Status": "状态",
+        "Type": "类型",
+        "Active": "活跃中",
+        "Pending": "待处理",
+        "Completed": "已完成",
+        "Failed": "失败",
+        "Canceled": "已取消",
+        "Paused": "已暂停",
+        "Running": "运行中",
+        "Buy": "买入",
+        "Sell": "卖出",
+        "Swap": "兑换",
+        "Transfer": "转账",
+        "Send": "发送",
+        "Receive": "接收",
+        "Deposit": "存入",
+        "Withdraw": "提现",
+        "Mint": "铸造",
+        "Burn": "销毁",
+        "Stake": "质押",
+        "Unstake": "解除质押",
+        "Claim": "领取",
+        "Approve": "授权",
+        "Revoke": "撤销授权",
+        "Long": "做多",
+        "Short": "做空",
+
+        // ---- 钱包 & 地址 ----
+        "Wallet": "钱包",
+        "Address": "地址",
+        "Contract": "合约",
+        "Deployer": "部署者",
+        "Fresh Wallet": "新钱包",
+        "Smart Contract": "智能合约",
+        "EOA": "外部账户",
+        "Balance": "余额",
+        "Assets": "资产",
+        "Token Holdings": "代币持仓",
+        "Portfolio": "投资组合",
+
+        // ---- 安全 & 风险 ----
+        "Security": "安全",
+        "Risk Score": "风险评分",
+        "Honeypot": "蜜罐",
+        "Rug Pull": "跑路风险",
+        "Liquidity Lock": "流动性锁定",
+        "Verified Contract": "已验证合约",
+        "Ownership Renounced": "已放弃所有权",
+
+        // ---- 收益 & DeFi ----
+        "APY": "APY",
+        "APR": "APR",
+        "TVL": "TVL",
+        "Yield": "收益",
+        "Farming": "挖矿",
+        "Airdrop": "空投",
+        "Pool": "资金池",
+        "Liquidity Pool": "流动性池",
+
+        // ---- 分析 & 报告 ----
+        "Overview": "概览",
+        "Summary": "摘要",
+        "Details": "详情",
+        "Export": "导出",
+        "Import": "导入",
+        "Download": "下载",
+        "Upload": "上传",
+        "Copy": "复制",
+        "Share": "分享",
+        "Print": "打印",
+        "Refresh": "刷新",
+        "Report": "报告",
+        "Signals": "信号",
+        "Case Studies": "案例研究",
+        "Ecosystem": "生态",
+        "Markets": "市场",
+        "Guides": "指南",
+        "Nansen News": "Nansen 新闻",
+
+        // ---- 操作 ----
+        "Action": "操作",
+        "Manage": "管理",
+        "Configure": "配置",
+        "Enable": "启用",
+        "Disable": "禁用",
+        "Pause": "暂停",
+        "Resume": "恢复",
+        "Stop": "停止",
+        "Start": "开始",
+        "Update": "更新",
+        "Upgrade": "升级",
+        "Subscribe": "订阅",
+        "Unsubscribe": "取消订阅",
+        "Follow": "关注",
+        "Unfollow": "取消关注",
+        "Copy Trading": "复制交易",
+        "Copy Trade": "跟单",
+
+        // ---- 盈亏 ----
+        "Profit": "利润",
+        "Loss": "亏损",
+        "Profit / Loss": "盈亏",
+        "P&L": "盈亏",
+        "PnL": "盈亏",
+        "Realized P&L": "已实现盈亏",
+        "Unrealized P&L": "未实现盈亏",
+
+        // ---- 轮播词 ----
+        "Surface the Signal": "发现信号",
+        "Powered by Smart Money": "聪明钱驱动",
+        "Trade Everything Onchain With AI": "用 AI 链上交易一切",
+        "Find your onchain edge, grow your portfolio.": "找到链上优势，壮大投资组合。",
+        "Agentic Trading with Onchain Intelligence": "链上智能的自主交易",
+        "Surface the Signal and Create Winners": "发现信号，创造赢家",
+        "Spot onchain signal early and trade with confidence.": "尽早发现链上信号，自信交易。",
+        "Featured": "精选推荐",
+        "Research": "研究报告",
+        "Written by": "作者",
+        "Posted on": "发布于",
+        "Category": "分类",
+
+        // ---- 其他 ----
+        "Connected": "已连接",
+        "Disconnected": "未连接",
+        "Connecting": "连接中",
+        "Syncing": "同步中",
+        "Synced": "已同步",
+        "New": "新",
+        "Updated": "已更新",
+        "Available": "可用",
+        "Unavailable": "不可用",
+        "Locked": "已锁定",
+        "Unlocked": "已解锁",
+        "Free": "免费",
+        "Pro": "专业版",
+        "Premium": "高级版",
+        "Trial": "试用",
+        "Alpha": "Alpha",
+        "Beta": "Beta",
+        "Tokens": "代币",
+        "Wallets": "钱包",
+        "Chains": "链",
+        "Networks": "网络",
+        "Protocols": "协议",
+        "NFTs": "NFT",
+        "DeFi": "DeFi",
+        "Perps": "永续合约",
+        "Spot": "现货",
+        "Futures": "期货",
+        "Options": "期权",
+        "Leverage": "杠杆",
+        "Margin": "保证金",
+        "Limit": "限价",
+        "Market": "市价",
+        "Stop Loss": "止损",
+        "Take Profit": "止盈",
+        "Volume": "成交量",
+        "Value": "价值",
+        "Amount": "数量",
+        "Quantity": "数量",
+        "Total": "总计",
+        "Average": "平均",
+        "Median": "中位数",
+        "Max": "最大",
+        "Min": "最小",
+        "High": "最高",
+        "Low": "最低",
+        "Open": "开盘",
+        "Close": "收盘",
+
+        // ---- 行业/板块 ----
+        "AI": "人工智能",
+        "Meme": "迷因币",
+        "GameFi": "游戏金融",
+        "SocialFi": "社交金融",
+        "RWA": "真实世界资产",
+        "L1": "一层网络",
+        "L2": "二层网络",
+        "DePIN": "去中心化物理基础设施",
+        "Layer 2": "二层网络",
+        "Infrastructure": "基础设施",
+    };
+
+    // ============================================================
+    //  🔧 用户自定义词典（存在 GM_setValue 里）
+    //  通过油猴菜单添加
+    // ============================================================
+    function getUserDict() {
+        try {
+            return JSON.parse(GM_getValue('nansen_cn_user_dict', '{}'));
+        } catch(e) {
+            return {};
+        }
+    }
+
+    function saveUserDict(dict) {
+        GM_setValue('nansen_cn_user_dict', JSON.stringify(dict));
+    }
+
+    function addUserTerm(en, zh) {
+        const dict = getUserDict();
+        dict[en] = zh;
+        saveUserDict(dict);
+    }
+
+    function removeUserTerm(en) {
+        const dict = getUserDict();
+        delete dict[en];
+        saveUserDict(dict);
+    }
+
+    // ============================================================
+    //  翻译函数
+    // ============================================================
+    function translateText(text) {
+        if (!text || typeof text !== 'string') return text;
+        const trimmed = text.trim();
+        if (!trimmed || trimmed.length < 2) return text;
+        if (!/[a-zA-Z]/.test(trimmed)) return text;
+
+        // 1. 精确匹配（用户自定义优先）
+        const userDict = getUserDict();
+        if (userDict[trimmed] !== undefined) return userDict[trimmed];
+
+        // 2. 精确匹配（内置字典）
+        if (DICT[trimmed] !== undefined) return DICT[trimmed];
+
+        // 3. 忽略大小写
+        const lower = trimmed.toLowerCase();
+        for (const [en, zh] of Object.entries(userDict)) {
+            if (en.toLowerCase() === lower) return zh;
+        }
+        for (const [en, zh] of Object.entries(DICT)) {
+            if (en.toLowerCase() === lower) return zh;
+        }
+
+        return text;
+    }
+
+    // ============================================================
+    //  渲染引擎
+    // ============================================================
+    let translatedCount = 0;
+
+    function translateNode(node) {
+        if (!CONFIG.enabled) return;
+        if (!node || !node.parentElement) return;
+
+        try {
+            if (node.nodeType === Node.TEXT_NODE) {
+                const parent = node.parentElement;
+                if (!parent || parent.closest('script,style,svg,code,pre')) return;
+
+                const original = node.textContent;
+                const translated = translateText(original);
+                if (translated !== original) {
+                    node.textContent = translated;
+                    translatedCount++;
+                }
+                return;
+            }
+
+            if (node.nodeType === Node.ELEMENT_NODE) {
+                if (node.title) {
+                    const t = translateText(node.title);
+                    if (t !== node.title) node.title = t;
+                }
+                if (node.placeholder) {
+                    const t = translateText(node.placeholder);
+                    if (t !== node.placeholder) node.placeholder = t;
+                }
+                if (node.hasAttribute('aria-label')) {
+                    const label = node.getAttribute('aria-label');
+                    const t = translateText(label);
+                    if (t !== label) node.setAttribute('aria-label', t);
+                }
+                if (node.alt && node.alt.length > 2 && node.alt.length < 100) {
+                    const t = translateText(node.alt);
+                    if (t !== node.alt) node.alt = t;
+                }
+            }
+        } catch(e) {}
+    }
+
+    function translateAll() {
+        if (!CONFIG.enabled) return;
+        translatedCount = 0;
+
+        const walker = document.createTreeWalker(
+            document.body,
+            NodeFilter.SHOW_TEXT,
+            {
+                acceptNode: function(node) {
+                    const text = node.textContent.trim();
+                    if (text.length < 2 || text.length > 300) return NodeFilter.FILTER_REJECT;
+                    if (!/[a-zA-Z]/.test(text)) return NodeFilter.FILTER_REJECT;
+                    if (/^[\d\s,.%$€£¥+\-*/=():;!?@#&]+$/.test(text)) return NodeFilter.FILTER_REJECT;
+                    const p = node.parentElement;
+                    if (p && p.closest('script,style,svg,code,pre')) return NodeFilter.FILTER_REJECT;
+                    return NodeFilter.FILTER_ACCEPT;
+                }
+            },
+            false
+        );
+
+        let node;
+        while (node = walker.nextNode()) {
+            translateNode(node);
+        }
+
+        // 也翻译属性
+        document.querySelectorAll('[title], [placeholder], [aria-label]').forEach(el => {
+            translateNode(el);
+        });
+
+        log(`✅ 翻译完成: ${translatedCount} 处`);
+    }
+
+    // ============================================================
+    //  MutationObserver
+    // ============================================================
+    let observer = null;
+
+    function startObserver() {
+        if (observer) observer.disconnect();
+
+        observer = new MutationObserver(mutations => {
+            if (!CONFIG.enabled) return;
+            let hasNew = false;
+            for (const m of mutations) {
+                if (m.type === 'characterData') {
+                    translateNode(m.target);
+                } else if (m.type === 'childList' && m.addedNodes.length > 0) {
+                    hasNew = true;
+                }
+            }
+            if (hasNew) {
+                clearTimeout(window._ncnTimer);
+                window._ncnTimer = setTimeout(() => {
+                    for (const m of mutations) {
+                        for (const n of m.addedNodes) {
+                            if (n.nodeType === Node.TEXT_NODE) translateNode(n);
+                        }
+                    }
+                }, 150);
+            }
+        });
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            characterData: true
+        });
+    }
+
+    // ============================================================
+    //  切换按钮
+    // ============================================================
+    GM_addStyle(`
+        #nansen-cn-toggle {
+            position: fixed; bottom: 20px; right: 20px; z-index: 99999;
+            display: flex; align-items: center; gap: 8px;
+            padding: 8px 14px; background: #1a1a2e;
+            border: 1px solid #4facfe; border-radius: 24px;
+            color: #fff; font-size: 13px;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+            user-select: none; transition: all 0.2s;
+        }
+        #nansen-cn-toggle:hover { background: #2a2a4e; }
+        #nansen-cn-toggle .dot {
+            width: 10px; height: 10px; border-radius: 50%; display: inline-block;
+        }
+        #nansen-cn-toggle .dot.on { background: #4caf50; box-shadow: 0 0 8px rgba(76,175,80,0.6); }
+        #nansen-cn-toggle .dot.off { background: #f44336; box-shadow: 0 0 8px rgba(244,67,54,0.4); }
+        #nansen-cn-toggle .badge { font-size: 11px; opacity: 0.6; }
+    `);
+
+    function createToggle() {
+        const el = document.createElement('div');
+        el.id = 'nansen-cn-toggle';
+        el.innerHTML = `
+            <span class="dot ${CONFIG.enabled ? 'on' : 'off'}"></span>
+            <span>${CONFIG.enabled ? '中文' : 'English'}</span>
+            <span class="badge">Nansen</span>
+        `;
+        el.addEventListener('click', () => {
+            CONFIG.enabled = !CONFIG.enabled;
+            GM_setValue('nansen_cn_enabled', CONFIG.enabled);
+            el.querySelector('.dot').className = `dot ${CONFIG.enabled ? 'on' : 'off'}`;
+            el.querySelector('span:nth-child(2)').textContent = CONFIG.enabled ? '中文' : 'English';
+            if (CONFIG.enabled) translateAll();
+            else if (confirm('关闭翻译需要刷新页面恢复英文，是否继续？')) location.reload();
+            else {
+                CONFIG.enabled = true;
+                GM_setValue('nansen_cn_enabled', true);
+                el.querySelector('.dot').className = 'dot on';
+                el.querySelector('span:nth-child(2)').textContent = '中文';
+            }
+        });
+        document.body.appendChild(el);
+    }
+
+    // ============================================================
+    //  菜单命令
+    // ============================================================
+    GM_registerMenuCommand('🔄 重新翻译', () => { translateAll(); alert('翻译已刷新！'); });
+
+    GM_registerMenuCommand('➕ 添加翻译词', () => {
+        const en = prompt('输入英文词（原样）：');
+        if (!en) return;
+        const zh = prompt('输入中文翻译：');
+        if (!zh) return;
+        addUserTerm(en.trim(), zh.trim());
+        translateAll();
+        alert(`已添加: "${en}" → "${zh}"`);
+    });
+
+    GM_registerMenuCommand('📋 显示自定义词表', () => {
+        const dict = getUserDict();
+        const entries = Object.entries(dict);
+        if (entries.length === 0) {
+            alert('暂无自定义翻译词');
+            return;
+        }
+        const text = entries.map(([k,v]) => `${k} → ${v}`).join('\n');
+        alert(`自定义翻译词 (${entries.length}个):\n\n${text}`);
+    });
+
+    GM_registerMenuCommand('🗑️ 清除自定义词', () => {
+        if (confirm('清除所有自定义翻译词？')) {
+            GM_deleteValue('nansen_cn_user_dict');
+            alert('已清除，刷新页面生效');
+        }
+    });
+
+    GM_registerMenuCommand('🔍 未翻译词探测', () => {
+        const found = new Set();
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+        let n;
+        while (n = walker.nextNode()) {
+            const t = n.textContent.trim();
+            if (t.length > 2 && t.length < 100 && /[a-zA-Z]/.test(t) && !/^[\d\s,.%$€£¥+\-*/=():;!?@#&]+$/.test(t)) {
+                if (t === translateText(t)) found.add(t);
+            }
+        }
+        const list = [...found].filter(t => t.split(/\s+/).length <= 5).sort();
+        if (list.length === 0) {
+            alert('🎉 所有可见文本已翻译！');
+        } else {
+            const show = list.slice(0, 50);
+            alert(`发现 ${list.length} 个未翻译词（显示前50个）:\n\n${show.join('\n')}\n\n${list.length > 50 ? `\n...还有${list.length - 50}个` : ''}\n\n用菜单「添加翻译词」按钮逐个添加`);
+        }
+    });
+
+    // ============================================================
+    //  初始化
+    // ============================================================
+    function init() {
+        log('Nansen 中文翻译 v1.1.0 已加载');
+
+        setTimeout(translateAll, 500);
+        window.addEventListener('load', () => setTimeout(translateAll, 1000));
+
+        // SPA 路由变化
+        let lastUrl = location.href;
+        new MutationObserver(() => {
+            if (location.href !== lastUrl) {
+                lastUrl = location.href;
+                setTimeout(translateAll, 500);
+            }
+        }).observe(document, { subtree: true, childList: true });
+
+        startObserver();
+        createToggle();
+
+        // 1分钟后显示翻译统计
+        setTimeout(() => {
+            if (CONFIG.enabled && translatedCount > 0) {
+                log(`共翻译 ${translatedCount} 处文本`);
+            }
+        }, 60000);
+    }
+
+    function log(...args) {
+        if (CONFIG.debug) console.log('[NansenCN]', ...args);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+
+})();
