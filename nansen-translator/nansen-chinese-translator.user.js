@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Nansen 中文翻译
 // @namespace    https://github.com/WticeSaber
-// @version      1.5.1
+// @version      1.5.2
 // @description  将 Nansen.ai 界面翻译为简体中文。字典可扩展，缺词可反馈更新。
 // @author       随风
 // @license      MIT
@@ -743,32 +743,45 @@
     function startObserver() {
         if (observer) observer.disconnect();
 
+        let batchCount = 0;
         observer = new MutationObserver(mutations => {
             if (!CONFIG.enabled) return;
-            let hasNew = false;
+            let hasNewNodes = false;
+            let hasNewData = false;
             for (const m of mutations) {
                 if (m.type === 'characterData') {
                     translateNode(m.target);
-                } else if (m.type === 'childList' && m.addedNodes.length > 0) {
-                    hasNew = true;
-                }
-            }
-            if (hasNew) {
-                clearTimeout(window._ncnTimer);
-                window._ncnTimer = setTimeout(() => {
-                    for (const m of mutations) {
+                    hasNewData = true;
+                } else if (m.type === 'childList') {
+                    if (m.addedNodes.length > 5) {
+                        // 批量新增（React渲染）→ 触发全页重扫
+                        hasNewNodes = true;
+                        batchCount += m.addedNodes.length;
+                    } else {
                         for (const n of m.addedNodes) {
-                            if (n.nodeType === Node.TEXT_NODE) translateNode(n);
+                            if (n.nodeType === Node.TEXT_NODE) {
+                                translateNode(n);
+                            } else if (n.nodeType === Node.ELEMENT_NODE) {
+                                // 少量新增：只翻表层属性
+                                translateNode(n);
+                            }
                         }
                     }
-                }, 150);
+                }
+            }
+            // 批量DOM变化 → 防抖后全页重扫
+            if (hasNewNodes || batchCount > 20) {
+                batchCount = 0;
+                clearTimeout(window._ncnTimer);
+                window._ncnTimer = setTimeout(translateAll, 500);
             }
         });
 
         observer.observe(document.body, {
             childList: true,
             subtree: true,
-            characterData: true
+            characterData: true,
+            characterDataOldValue: false
         });
     }
 
@@ -965,30 +978,60 @@
     // ============================================================
     //  初始化
     // ============================================================
-    function init() {
-        log('Nansen 中文翻译 v1.1.0 已加载');
+    let _initRetries = 0;
+    const MAX_RETRIES = 15;  // 最多重试15次 × 2s = 30秒
 
-        setTimeout(translateAll, 500);
-        window.addEventListener('load', () => setTimeout(translateAll, 1000));
+    function delayedTranslate() {
+        if (!CONFIG.enabled) return;
+        // 检查页面是否真的有内容（React渲染完成）
+        const bodyText = document.body.innerText || '';
+        const hasEnglish = /[A-Z]{3,}/.test(bodyText);  // 至少有3个大写字母组成的词
+        const hasContent = document.body.querySelectorAll('nav, main, [data-testid], [role="tabpanel"], [role="tab"]').length > 0;
+        
+        if ((hasEnglish || hasContent) && _initRetries > 2) {
+            // React大概率已经渲染完成，执行翻译
+            translateAll();
+            log(`初始化翻译成功 (重试${_initRetries}次)`);
+            return;
+        }
+        
+        _initRetries++;
+        if (_initRetries <= MAX_RETRIES) {
+            // 每隔2秒重试一次
+            setTimeout(delayedTranslate, 2000);
+        } else {
+            // 超时了也试一次
+            translateAll();
+            log('初始化超时，强制执行翻译');
+        }
+    }
+
+    function init() {
+        log('Nansen 中文翻译 v1.5.2 已加载');
+
+        // 延迟重试翻译（解决SPA渲染延迟）
+        delayedTranslate();
+
+        // 页面完全加载后再试
+        window.addEventListener('load', () => {
+            setTimeout(translateAll, 3000);  // load后3秒再翻一次
+        });
 
         // SPA 路由变化
         let lastUrl = location.href;
         new MutationObserver(() => {
             if (location.href !== lastUrl) {
                 lastUrl = location.href;
-                setTimeout(translateAll, 500);
+                // 路由变化后延迟重试
+                _initRetries = 0;
+                delayedTranslate();
             }
         }).observe(document, { subtree: true, childList: true });
 
         startObserver();
         createToggle();
 
-        // 1分钟后显示翻译统计
-        setTimeout(() => {
-            if (CONFIG.enabled && translatedCount > 0) {
-                log(`共翻译 ${translatedCount} 处文本`);
-            }
-        }, 60000);
+        log('Nansen 中文翻译初始化完成');
     }
 
     function log(...args) {
