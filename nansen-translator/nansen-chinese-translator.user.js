@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Nansen 中文翻译
 // @namespace    https://github.com/WticeSaber
-// @version      1.5.0
+// @version      1.5.1
 // @description  将 Nansen.ai 界面翻译为简体中文。字典可扩展，缺词可反馈更新。
 // @author       随风
 // @license      MIT
@@ -590,6 +590,14 @@
         "Go to last page": "跳转末页",
         "Go to next page": "下一页",
         "Go to previous page": "上一页",
+        "Balances": "余额",
+        "Financial Chart": "金融图表",
+        "Label": "标签",
+        "Spread": "价差",
+        "Vol 24h": "24h 成交量",
+        "Winner": "赢家",
+        "Profiler": "分析器",
+        "pagination navigation": "分页导航",
     };
 
     // ============================================================
