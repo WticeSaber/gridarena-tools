@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Nansen 中文翻译
 // @namespace    https://github.com/WticeSaber
-// @version      1.1.1
+// @version      1.2.0
 // @description  将 Nansen.ai 界面翻译为简体中文。字典可扩展，缺词可反馈更新。
 // @author       随风
 // @license      MIT
@@ -40,6 +40,7 @@
     const DICT = {
 
         // ---- 导航 & 通用 ----
+        "Home": "首页",
         "Dashboard": "仪表盘",
         "Explore": "探索",
         "Discover": "发现",
@@ -96,6 +97,8 @@
         // ---- Nansen 产品名称 ----
         "Token Screener": "代币筛选器",
         "Wallet Profiler": "钱包分析器",
+        "Ask Nansen AI": "咨询 Nansen AI",
+        "Ask Nansen": "咨询 Nansen",
         "Smart Money": "聪明钱",
         "Smart Money Flow": "聪明钱流向",
         "Smart Money Tracker": "聪明钱追踪",
@@ -110,6 +113,8 @@
         "Token Explorer": "代币浏览器",
         "Wallet Explorer": "钱包浏览器",
         "Token Research": "代币研究",
+        "Token God Mode": "代币上帝模式",
+        "God Mode": "上帝模式",
         "Holder Analysis": "持有者分析",
         "DeFi Positions": "DeFi 仓位",
         "Perp Screener": "永续合约筛选",
@@ -140,6 +145,7 @@
         "FAQ": "常见问题",
         "Release Notes": "更新日志",
         "Pricing": "价格",
+        "Plans & Pricing": "套餐与价格",
         "Referrals": "邀请返利",
         "Affiliates": "联盟计划",
         "Brand": "品牌资源",
@@ -149,9 +155,24 @@
         "Blog": "博客",
         "Community": "社区",
         "Download App": "下载 App",
+        "Get Mobile App": "获取移动端 App",
+        "Watchlists": "监控列表",
+        "Watchlist": "监控列表",
+        "Default": "默认",
+        "Most Viewed": "最多查看",
+        "Collapse Menu": "收起菜单",
+        "What's New": "更新动态",
+        "Feedback": "意见反馈",
+        "Help": "帮助",
 
         // ---- 市场数据 ----
         "Price": "价格",
+        "6h chg%": "6h 变化%",
+        "1h chg%": "1h 变化%",
+        "24h chg%": "24h 变化%",
+        "7d chg%": "7d 变化%",
+        "chg%": "变化%",
+        "Change": "变化",
         "Volume": "成交量",
         "Market Cap": "市值",
         "Fully Diluted Valuation": "完全稀释估值",
@@ -168,6 +189,8 @@
         "Age": "年龄",
         "Token Age": "代币年龄",
         "New Token": "新代币",
+        "Sectors": "板块",
+        "Perps Sectors": "永续合约板块",
         "Recently Created": "最近创建",
         "Recently Active": "最近活跃",
         "Tokenized Stocks": "代币化股票",
@@ -189,6 +212,12 @@
         "Smart Money Holdings": "聪明钱持仓",
 
         // ---- 排行榜 ----
+        "Net Position": "净持仓",
+        "Net Position change": "净持仓变化",
+        "Net Position Change": "净持仓变化",
+        "Position": "持仓",
+        "SHORT": "做空",
+        "LONG": "做多",
         "Trending": "热门",
         "Trending Tokens": "热门代币",
         "Trending Wallets": "热门钱包",
@@ -398,6 +427,8 @@
         "Trial": "试用",
         "Alpha": "Alpha",
         "Beta": "Beta",
+        "traders": "交易者",
+        "Traders": "交易者",
         "Tokens": "代币",
         "Wallets": "钱包",
         "Chains": "链",

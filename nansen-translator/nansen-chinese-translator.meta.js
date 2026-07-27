@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Nansen 中文翻译
 // @namespace    https://github.com/WticeSaber
-// @version      1.1.1
+// @version      1.2.0
 // @description  将 Nansen.ai 界面翻译为简体中文。字典可扩展，缺词可反馈更新。
 // @author       随风
 // @license      MIT
