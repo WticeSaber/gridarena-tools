@@ -359,6 +359,24 @@
         "Posted on": "发布于",
         "Category": "分类",
 
+            // ---- 常见不翻译的词（保留原文）----
+        "ETH": "ETH",
+        "BTC": "BTC",
+        "SOL": "SOL",
+        "USDT": "USDT",
+        "USDC": "USDC",
+        "USDC.e": "USDC.e",
+        "WBTC": "WBTC",
+        "WETH": "WETH",
+        "DAI": "DAI",
+        "AAVE": "AAVE",
+        "UNI": "UNI",
+        "LINK": "LINK",
+        "PEPE": "PEPE",
+        "DOGE": "DOGE",
+        "BONK": "BONK",
+        "Nansen": "Nansen",
+
         // ---- 其他 ----
         "Connected": "已连接",
         "Disconnected": "未连接",
@@ -674,22 +692,34 @@
         }
     });
 
-    GM_registerMenuCommand('🔍 未翻译词探测', () => {
+    GM_registerMenuCommand('🔍 扫描未翻译词', () => {
         const found = new Set();
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
         let n;
         while (n = walker.nextNode()) {
             const t = n.textContent.trim();
-            if (t.length > 2 && t.length < 100 && /[a-zA-Z]/.test(t) && !/^[\d\s,.%$€£¥+\-*/=():;!?@#&]+$/.test(t)) {
-                if (t === translateText(t)) found.add(t);
-            }
+            // 基础过滤
+            if (t.length < 2 || t.length > 100) continue;
+            if (!/[a-zA-Z]/.test(t)) continue;
+            // 过滤纯数字/符号/价格
+            if (/^[\d,.%$€£¥+\-*/=():;!?@#&^\s]+$/.test(t)) continue;
+            // 过滤价格/金额格式: $3.74M, $1,969.40, +362.16%, 24.5K
+            if (/^[\+\-]?\$?[\d,]+\.?\d*[KMBT%]?$/.test(t)) continue;
+            // 过滤合约地址: 0x开头
+            if (/^0x[a-fA-F0-9]{6,}$/.test(t)) continue;
+            // 过滤纯数字+单位: 24h, 7d, 30d (但h/d单独字母时跳过)
+            if (/^[\d.]+\s*[a-zA-Z]$/.test(t) && t.length <= 6) continue;
+            // 过滤单独的token ticker（全大写2-5字母）
+            if (/^[A-Z][A-Z0-9]{1,5}$/.test(t)) continue;
+
+            if (t === translateText(t)) found.add(t);
         }
         const list = [...found].filter(t => t.split(/\s+/).length <= 5).sort();
         if (list.length === 0) {
-            alert('🎉 所有可见文本已翻译！');
+            alert('🎉 当前页面可见文本已全部翻译或已过滤！');
         } else {
-            const show = list.slice(0, 50);
-            alert(`发现 ${list.length} 个未翻译词（显示前50个）:\n\n${show.join('\n')}\n\n${list.length > 50 ? `\n...还有${list.length - 50}个` : ''}\n\n用菜单「添加翻译词」按钮逐个添加`);
+            const show = list.slice(0, 60);
+            alert(`发现 ${list.length} 个未翻译词（显示前60个）:\n\n${show.join('\n')}\n\n${list.length > 60 ? `\n...还有${list.length - 60}个` : ''}\n\n用「➕ 添加翻译词」逐个添加`);
         }
     });
 
