@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Nansen 中文翻译
 // @namespace    https://github.com/WticeSaber
-// @version      1.5.2
+// @version      1.5.3
 // @description  将 Nansen.ai 界面翻译为简体中文。字典可扩展，缺词可反馈更新。
 // @author       随风
 // @license      MIT
@@ -598,6 +598,49 @@
         "Winner": "赢家",
         "Profiler": "分析器",
         "pagination navigation": "分页导航",
+
+        // ---- 2026-07-28 新增词条 ----
+        "Advanced": "高级",
+        "Bought": "买入",
+        "Buyers & Sellers": "买方与卖方",
+        "Chart": "图表",
+        "Copy Address": "复制地址",
+        "Copy token address": "复制代币地址",
+        "Create Smart Alert": "创建智能提醒",
+        "Deposit": "充值",
+        "Exchange": "交易所",
+        "Expand": "展开",
+        "Feedback": "反馈",
+        "Fresh Wallets": "新钱包",
+        "Get Started": "开始使用",
+        "HL Perps Whale": "HL 永续鲸鱼",
+        "Liq": "清算价",
+        "Name": "名称",
+        "Nansen API": "Nansen API",
+        "Net Tokens": "净代币",
+        "Net USD": "净 USD",
+        "Order Book": "订单簿",
+        "Perps": "永续合约",
+        "Perps trading not available for this token": "该代币不支持永续交易",
+        "Pilates": "Pilates",
+        "Positions": "持仓",
+        "Public Figures": "公众人物",
+        "Remaining": "剩余",
+        "Remove from history": "从历史中移除",
+        "Report an Issue": "反馈问题",
+        "Safety": "安全",
+        "See what Smart Money is buying": "查看聪明钱买入",
+        "Snipers": "狙击者",
+        "Sold": "卖出",
+        "Stake": "质押",
+        "Token": "代币",
+        "Token God Mode / BTC": "代币上帝模式 / BTC",
+        "Token God Mode / PLTS": "代币上帝模式 / PLTS",
+        "Top PnL Traders": "顶级盈亏交易者",
+        "Trading is available on Solana and Base.": "交易支持 Solana 和 Base 链。",
+        "Unlock": "解锁",
+        "Vol": "交易量",
+        "Wallet": "钱包",
     };
 
     // ============================================================
